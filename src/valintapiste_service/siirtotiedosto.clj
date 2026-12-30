@@ -12,9 +12,12 @@
        (str (-> config :siirtotiedostot :aws-region))
        (str (-> config :siirtotiedostot :s3-bucket))
        (str (-> config :siirtotiedostot :s3-target-role-arn))))
-(defn create-siirtotiedosto [^SiirtotiedostoPalvelu siirtotiedosto-client execution-id execution-sub-id pistetiedot]
+(defn create-siirtotiedosto
+  [^SiirtotiedostoPalvelu siirtotiedosto-client execution-id execution-started-at-epoch-millis
+   execution-sub-id pistetiedot]
   (let [json (json/generate-string pistetiedot)
-        stream (input-stream (.getBytes json))]
-    (. (.saveSiirtotiedosto
-              siirtotiedosto-client "valintapiste_service" "pistetieto" "" execution-id execution-sub-id stream 2)
-            key)))
+        stream (input-stream (.getBytes json))
+        metadata (.saveUniqueSiirtotiedosto siirtotiedosto-client "valintapiste_service" "pistetieto" ""
+                                            execution-id (int execution-sub-id) stream 2
+                                            (long execution-started-at-epoch-millis))]
+    (.key metadata)))

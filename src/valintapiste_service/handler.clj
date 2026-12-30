@@ -30,7 +30,8 @@
   (:import [org.eclipse.jetty.server.handler
             HandlerCollection
             RequestLogHandler]
-            java.util.UUID)
+           java.util.UUID
+           org.joda.time.DateTime)
   (:gen-class))
 
 (def jul-over-slf4j (do (org.slf4j.bridge.SLF4JBridgeHandler/removeHandlersForRootLogger)
@@ -196,17 +197,18 @@
                       :summary "Tallentaa annetulla aikavälillä luodut / muokatut pistetiedot hakemuksittain siirtotiedostoihin"
                       (check-authorization! session dev?)
                       (try
-                        (do
+                        (let [execution-started-at (t/now)]
                           (logAuditSession audit-logger "Siirtotiedostot" sessionId uid inetAddress userAgent session config)
                           (let [start (parse-datetime startDateTime "startDateTime" (t/epoch))
-                                end (parse-datetime endDateTime "endDateTime" (t/now))]
+                                end (parse-datetime endDateTime "endDateTime" execution-started-at)]
                             (ok (p/create-siirtotiedostot-for-pistetiedot
                                   datasource
                                   siirtotiedosto-client
                                   start
                                   end
                                   (-> config :siirtotiedostot :max-hakemuscount-in-file)
-                                  (str (UUID/randomUUID))))))
+                                  (str (UUID/randomUUID))
+                                  (.getMillis ^DateTime execution-started-at)))))
                         (catch Exception e (log-exception-and-return-500 e))))
 
                     (PUT "/pisteet-with-hakemusoids" {session :session}

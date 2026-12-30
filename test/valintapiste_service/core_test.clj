@@ -1,5 +1,6 @@
 (ns valintapiste-service.core-test
   (:require [cheshire.core :as cheshire]
+            [clj-time.core :as t]
             [clojure.test :refer :all]
             [clj-log4j2.core :as log]
             [valintapiste-service.test-db :as testdb]
@@ -11,7 +12,9 @@
             [valintapiste-service.pistetiedot :as p]
             [valintapiste-service.freeport :as freeport]
             [valintapiste-service.testpostgres :as postgre]
-            [ring.mock.request :as mock]))
+            [ring.mock.request :as mock])
+  (:import (fi.vm.sade.valinta.dokumenttipalvelu SiirtotiedostoPalvelu)
+           (fi.vm.sade.valinta.dokumenttipalvelu.dto ObjectMetadata)))
 
 (def configAndDatasource 
   (let [defaultConfig (c/readConfigurationFile)
@@ -76,6 +79,23 @@
 (deftest valintapiste-tests
   (let [mockedMongo (fn [hakuOID hakukohdeOID] [{:oid "testi-hakemus-1" :personOid "1.2.3.4"} {:oid "1.2.3.4" :personOid "1.2.3.4"}])
         mockedAtaru (fn [hakuOID hakukohdeOID] [])]
+    (testing "Transfer files use the same execution start time"
+      (let [execution-id "test-execution"
+            execution-started-at 1796717730123
+            saved-files (atom [])
+            client (proxy [SiirtotiedostoPalvelu] ["eu-west-1" "test-bucket" "test-role"]
+                     (getClient []
+                       (throw (AssertionError. "Unexpected S3 client call")))
+                     (saveUniqueSiirtotiedosto [_source _subcategory _additional-info id sub-id _data _retries started-at]
+                       (swap! saved-files conj [id started-at sub-id])
+                       (ObjectMetadata. (str "test-file-" sub-id) nil nil nil nil nil)))
+            result (p/create-siirtotiedostot-for-pistetiedot
+                     datasource client (t/epoch) (t/now) 3 execution-id execution-started-at)]
+        (is (= {:success true :total 5 :keys ["test-file-1" "test-file-2"]} result))
+        (is (= [[execution-id execution-started-at 1]
+                [execution-id execution-started-at 2]]
+               @saved-files))))
+
     (testing "Test GET /haku/.../hakukohde/... returns list of hakukohteen pistetiedot"
       (let [response ((new-app mockedMongo mockedAtaru datasource "" config) (-> (mock/request :get "/api/haku/1.2.3.4/hakukohde/1.2.3.4" auditSession)))
             headers (:headers response)

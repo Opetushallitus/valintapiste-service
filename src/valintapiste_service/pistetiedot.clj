@@ -115,7 +115,7 @@
 
 (defn create-siirtotiedostot-for-pistetiedot
   "Create siirtotiedosto containing pistetiedot hakemuksittain"
-  [datasource siirtotiedosto-client start-datetime end-datetime max-hakemuscount-in-file execution-id]
+  [datasource siirtotiedosto-client start-datetime end-datetime max-hakemuscount-in-file execution-id execution-started-at-epoch-millis]
   (log/info execution-id "Creating siirtotiedosto(s)," start-datetime "-" end-datetime "max per file" max-hakemuscount-in-file)
   (let [connection {:datasource datasource}
         offset-counter (atom 0)
@@ -126,7 +126,7 @@
                                               (let [sql-params (merge sql-base-params {:offset offset})]
                                                 (find-valintapiste-bulk-by-timerange tx sql-params))))
         results (atom (next-bulk @offset-counter))
-        create-siirtotiedosto (partial siirtotiedosto/create-siirtotiedosto siirtotiedosto-client execution-id)]
+        create-siirtotiedosto (partial siirtotiedosto/create-siirtotiedosto siirtotiedosto-client execution-id execution-started-at-epoch-millis)]
         (try
           (while (> (count @results) 0)
                (do
