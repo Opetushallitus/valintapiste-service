@@ -1,16 +1,14 @@
  (defproject valintapiste-service "0.1.0-SNAPSHOT"
    :description "FIXME: write description"
-   :deploy-repositories {"snapshots" {:url "https://artifactory.opintopolku.fi/artifactory/oph-sade-snapshot-local"}
-   "releases" {:url "https://artifactory.opintopolku.fi/artifactory/oph-sade-release-local"}}
-   :repositories [["oph-releases" "https://artifactory.opintopolku.fi/artifactory/oph-sade-release-local"]
-   ["oph-snapshots" "https://artifactory.opintopolku.fi/artifactory/oph-sade-snapshot-local"]
-   ["ext-snapshots" "https://artifactory.opintopolku.fi/artifactory/ext-snapshot-local"]]
+   :repositories [["github" {:url "https://maven.pkg.github.com/Opetushallitus/packages"
+                             :username "private-token"
+                             :password :env/GITHUB_TOKEN}]]
     :managed-dependencies [[org.eclipse.jetty/jetty-server "9.2.25.v20180606"]
                            [com.typesafe.akka/akka-actor_2.12 "2.5.16"]
                            [commons-fileupload/commons-fileupload "1.3.3"]
-                           [com.fasterxml.jackson.core/jackson-databind "2.9.10.4"]
+                           [com.fasterxml.jackson.core/jackson-databind "2.20.0"]
                            [org.clojure/core.async"0.3.443"]]
-   :dependencies [[org.clojure/clojure "1.12.0"]
+   :dependencies [[org.clojure/clojure "1.12.2"]
                   [clj-http "3.10.0"]
                   [environ "1.1.0"]
                   [cheshire "5.8.0"]
@@ -18,11 +16,11 @@
                   [metosin/compojure-api "1.1.13"]
                   [ring/ring-jetty-adapter "1.6.2"]
                   [ring/ring-session-timeout "0.2.0"]
-                  [oph/clj-ring-db-cas-session "0.3.0-SNAPSHOT"]
+                  [opiskelijavalinnat-utils/clj-ring-db-cas-session "1.0.0-SNAPSHOT"]
                   [fi.vm.sade/scala-cas_2.12 "2.2.2.1-SNAPSHOT"]
                   [com.novemberain/monger "3.1.0"]
                   [org.postgresql/postgresql "42.7.4"]
-                  [yesql "0.5.3"]
+                  [yesql "0.5.4"]
                   [org.slf4j/jul-to-slf4j "1.7.25"]
                   [org.clojure/tools.logging "0.4.0"]
                   [hikari-cp "1.8.0"]
@@ -34,7 +32,7 @@
                   [clj-soup/clojure-soup "0.1.3"]
                   [org.flywaydb/flyway-core "4.2.0"]
                   [webjure/jeesql "0.4.6"]
-                  [fi.vm.sade.dokumenttipalvelu/dokumenttipalvelu "6.12-SNAPSHOT"]]
+                  [fi.vm.sade.dokumenttipalvelu/dokumenttipalvelu "6.17-SNAPSHOT"]]
    :prep-tasks ["compile"]
    ;:eval-in :classloader
    ;:bootclasspath true

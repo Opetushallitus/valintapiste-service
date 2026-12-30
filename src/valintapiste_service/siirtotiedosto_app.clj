@@ -11,7 +11,8 @@
             [valintapiste-service.handler :refer [read-config-file-from-args]]
             [valintapiste-service.pistetiedot :as p]
             [valintapiste-service.siirtotiedosto :refer [create-siirtotiedosto-client datetime-parser]])
-  (:import java.util.UUID)
+  (:import java.util.UUID
+           org.joda.time.DateTime)
   (:gen-class))
 
 (defqueries "queries.sql")
@@ -55,7 +56,8 @@
                                                             start-datetime
                                                             current-datetime
                                                             (-> config :siirtotiedostot :max-hakemuscount-in-file)
-                                                            execution-id)
+                                                            execution-id
+                                                            (.getMillis ^DateTime current-datetime))
                                          (update-siirtotiedosto-data new-siirtotiedosto-data))]
       (if (= true (:success updated-siirtotiedosto-data))
         (log/info (str "Created siirtotiedostot " (json/generate-string updated-siirtotiedosto-data)))
